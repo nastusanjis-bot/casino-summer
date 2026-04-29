@@ -1,0 +1,949 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casino Summer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a0a 100%);
+    min-height: 100vh;
+    color: #f0e6d3;
+    overflow-x: hidden;
+  }
+  :root {
+    --gold: #f5c842;
+    --gold2: #e8a800;
+    --summer: #ff7043;
+    --summer2: #ff9800;
+    --green: #00e676;
+    --red: #ff1744;
+    --purple: #ce93d8;
+    --bg1: rgba(255,255,255,0.05);
+    --bg2: rgba(255,255,255,0.08);
+    --border: rgba(245,200,66,0.3);
+  }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; padding: 0; }
+  .screen.active { display: block; }
+
+  /* ===== HEADER ===== */
+  .topbar {
+    background: rgba(10,10,26,0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--gold), var(--summer));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+  }
+  .logo span { font-size: 14px; }
+  .topbar-right {
+    display: flex; align-items: center; gap: 16px;
+    font-size: 13px; font-weight: 700;
+  }
+  .coin-badge {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .coin-badge:hover { background: var(--bg1); }
+  .coin-badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-gold { background: var(--gold); }
+  .dot-purple { background: var(--purple); }
+  .btn-nav {
+    background: none; border: 1px solid var(--border); border-radius: 8px;
+    color: #f0e6d3; padding: 7px 14px; font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-nav:hover { background: var(--bg2); border-color: var(--gold); }
+  .btn-nav.active { background: var(--gold); color: #1a0a2e; border-color: var(--gold); }
+
+  /* ===== AUTH SCREEN ===== */
+  .auth-wrap {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .auth-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px 36px;
+    width: 100%; max-width: 420px;
+    text-align: center;
+  }
+  .auth-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px; font-weight: 900;
+    background: linear-gradient(90deg, var(--gold), var(--summer));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .auth-sub { color: rgba(240,230,211,0.5); font-size: 13px; margin-bottom: 32px; }
+  .auth-tabs { display: flex; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 24px; }
+  .auth-tab {
+    flex: 1; padding: 10px; font-size: 13px; font-weight: 700;
+    background: none; border: none; color: rgba(240,230,211,0.5);
+    cursor: pointer; font-family: 'Nunito', sans-serif; transition: all 0.2s;
+  }
+  .auth-tab.active { background: var(--gold); color: #1a0a2e; }
+  .form-field { position: relative; margin-bottom: 14px; }
+  .form-field input {
+    width: 100%; padding: 12px 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(245,200,66,0.2);
+    border-radius: 10px; color: #f0e6d3; font-size: 14px;
+    font-family: 'Nunito', sans-serif; outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-field input:focus { border-color: var(--gold); }
+  .form-field input::placeholder { color: rgba(240,230,211,0.3); }
+  .btn-primary {
+    width: 100%; padding: 13px;
+    background: linear-gradient(135deg, var(--gold), var(--summer));
+    border: none; border-radius: 12px; color: #1a0a2e;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: opacity 0.2s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .bonus-note {
+    margin-top: 16px; font-size: 12px;
+    color: rgba(240,230,211,0.4);
+  }
+  .bonus-note strong { color: var(--gold); }
+
+  /* ===== LOBBY ===== */
+  .lobby-wrap { padding: 24px; max-width: 900px; margin: 0 auto; }
+  .lobby-title { font-family: 'Playfair Display', serif; font-size: 28px; text-align: center; margin-bottom: 6px; }
+  .lobby-sub { text-align: center; color: rgba(240,230,211,0.4); font-size: 13px; margin-bottom: 32px; }
+  .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px; }
+  .game-card {
+    background: var(--bg1);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px 24px;
+    text-align: center; cursor: pointer;
+    transition: all 0.25s; position: relative; overflow: hidden;
+  }
+  .game-card:hover { transform: translateY(-4px); border-color: var(--gold); background: var(--bg2); }
+  .game-card .game-icon { font-size: 48px; margin-bottom: 12px; }
+  .game-card .game-name { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .game-card .game-desc { font-size: 12px; color: rgba(240,230,211,0.5); margin-bottom: 16px; }
+  .game-card .play-btn {
+    display: inline-block; padding: 9px 24px;
+    background: linear-gradient(135deg, var(--gold), var(--summer));
+    border-radius: 50px; font-size: 13px; font-weight: 800;
+    color: #1a0a2e; cursor: pointer; border: none;
+    font-family: 'Nunito', sans-serif;
+  }
+  .game-card .play-btn.pcf { background: linear-gradient(135deg, var(--purple), #7b1fa2); color: #fff; }
+
+  .top10-card {
+    background: var(--bg1); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px;
+  }
+  .top10-title {
+    font-family: 'Playfair Display', serif; font-size: 18px;
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .leaderboard-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 10px;
+    font-size: 14px; font-weight: 700; margin-bottom: 6px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.2s;
+  }
+  .leaderboard-row:hover { background: rgba(255,255,255,0.06); }
+  .leaderboard-row.me { border-color: var(--gold); background: rgba(245,200,66,0.07); }
+  .rank { width: 32px; font-size: 12px; color: rgba(240,230,211,0.5); font-weight: 600; }
+  .rank.gold-rank { color: var(--gold); font-size: 14px; }
+  .lname { flex: 1; }
+  .lscore { color: var(--gold); font-size: 13px; }
+
+  /* ===== NAV TABS ===== */
+  .page-nav { display: flex; gap: 4px; margin-bottom: 24px; flex-wrap: wrap; }
+  .pnav {
+    padding: 9px 18px; background: var(--bg1);
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    color: rgba(240,230,211,0.6); font-family: 'Nunito', sans-serif;
+    transition: all 0.2s;
+  }
+  .pnav:hover, .pnav.active { background: var(--gold); color: #1a0a2e; border-color: var(--gold); }
+
+  /* ===== BLACKJACK ===== */
+  .bj-wrap { padding: 24px; max-width: 700px; margin: 0 auto; }
+  .bj-title { font-family: 'Playfair Display', serif; font-size: 26px; text-align: center; margin-bottom: 24px; }
+  .bj-bet-area {
+    background: var(--bg1); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .bj-bet-area label { font-size: 13px; color: rgba(240,230,211,0.5); font-weight: 700; }
+  .bj-bet-area input {
+    background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+    border-radius: 8px; color: #f0e6d3; padding: 8px 14px;
+    font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700;
+    width: 100px; outline: none;
+  }
+  .mode-toggle { display: flex; gap: 8px; }
+  .mode-btn {
+    padding: 7px 16px; border-radius: 8px; font-size: 12px; font-weight: 800;
+    border: 1px solid var(--border); cursor: pointer;
+    font-family: 'Nunito', sans-serif; transition: all 0.2s;
+  }
+  .mode-btn.pc { background: rgba(245,200,66,0.15); color: var(--gold); border-color: var(--gold); }
+  .mode-btn.pcf { background: rgba(206,147,216,0.15); color: var(--purple); border-color: var(--purple); }
+  .mode-btn.active.pc { background: var(--gold); color: #1a0a2e; }
+  .mode-btn.active.pcf { background: var(--purple); color: #1a0a2e; }
+
+  .bj-table {
+    background: rgba(0,60,20,0.4); border: 2px solid rgba(0,200,80,0.2);
+    border-radius: 20px; padding: 28px; margin-bottom: 20px; min-height: 280px;
+    text-align: center;
+  }
+  .bj-section-title { font-size: 13px; color: rgba(240,230,211,0.5); font-weight: 700; margin-bottom: 12px; }
+  .cards-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .card {
+    width: 60px; height: 90px;
+    background: white; border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #1a1a1a;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    border: 1px solid #ddd; position: relative;
+  }
+  .card.red { color: #c62828; }
+  .card.hidden {
+    background: linear-gradient(135deg, #1a237e, #311b92);
+    color: transparent;
+  }
+  .card.hidden::after {
+    content: '?'; color: rgba(255,255,255,0.8); font-size: 24px;
+    position: absolute;
+  }
+  .card-suit { font-size: 11px; margin-top: 2px; }
+  .score-badge {
+    display: inline-block; background: rgba(0,0,0,0.5); border-radius: 20px;
+    padding: 4px 14px; font-size: 13px; font-weight: 800; margin-bottom: 4px;
+  }
+
+  .bj-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .bj-btn {
+    padding: 13px 28px; border-radius: 12px; font-size: 14px; font-weight: 800;
+    border: none; cursor: pointer; font-family: 'Nunito', sans-serif;
+    transition: all 0.2s;
+  }
+  .bj-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .bj-btn.deal { background: linear-gradient(135deg, var(--gold), var(--summer)); color: #1a0a2e; }
+  .bj-btn.hit { background: linear-gradient(135deg, #00c853, #00e676); color: #0a1a0a; }
+  .bj-btn.stand { background: linear-gradient(135deg, #ff6f00, #ffa000); color: #1a0a1a; }
+
+  .bj-result {
+    display: none; text-align: center; padding: 16px;
+    border-radius: 14px; margin-bottom: 16px; font-size: 18px; font-weight: 800;
+  }
+  .bj-result.win { background: rgba(0,200,80,0.15); border: 1px solid #00c853; color: var(--green); display: block; }
+  .bj-result.lose { background: rgba(255,23,68,0.15); border: 1px solid #ff1744; color: var(--red); display: block; }
+  .bj-result.push { background: rgba(245,200,66,0.1); border: 1px solid var(--gold); color: var(--gold); display: block; }
+
+  /* ===== QUITTE OU DOUBLE ===== */
+  .qd-wrap { padding: 24px; max-width: 600px; margin: 0 auto; }
+  .qd-title { font-family: 'Playfair Display', serif; font-size: 26px; text-align: center; margin-bottom: 24px; }
+  .qd-coin-area {
+    background: var(--bg1); border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px; text-align: center; margin-bottom: 20px;
+  }
+  .qd-coin {
+    width: 120px; height: 120px; border-radius: 50%;
+    margin: 0 auto 24px;
+    background: linear-gradient(135deg, var(--gold), var(--summer));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; font-weight: 900; color: #1a0a2e;
+    box-shadow: 0 0 30px rgba(245,200,66,0.3);
+    transition: transform 0.1s;
+    font-family: 'Playfair Display', serif;
+  }
+  .qd-coin.flipping { animation: flip 0.6s ease-in-out; }
+  @keyframes flip {
+    0% { transform: scaleX(1); }
+    50% { transform: scaleX(0.05); }
+    100% { transform: scaleX(1); }
+  }
+  .qd-choice { display: flex; gap: 16px; justify-content: center; margin-bottom: 24px; }
+  .qd-btn {
+    flex: 1; max-width: 160px; padding: 14px; border-radius: 14px;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+    font-family: 'Nunito', sans-serif; border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .qd-btn.pile {
+    background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: #f0e6d3;
+  }
+  .qd-btn.face {
+    background: linear-gradient(135deg, var(--gold), var(--summer)); color: #1a0a2e;
+  }
+  .qd-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .qd-result { display: none; text-align: center; padding: 16px; border-radius: 14px; margin-bottom: 16px; font-size: 18px; font-weight: 800; }
+  .qd-result.win { background: rgba(0,200,80,0.15); border: 1px solid #00c853; color: var(--green); display: block; }
+  .qd-result.lose { background: rgba(255,23,68,0.15); border: 1px solid #ff1744; color: var(--red); display: block; }
+
+  /* ===== SHOP ===== */
+  .shop-wrap { padding: 24px; max-width: 800px; margin: 0 auto; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .shop-item {
+    background: var(--bg1); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px; text-align: center; transition: all 0.2s;
+  }
+  .shop-item:hover { border-color: var(--purple); transform: translateY(-2px); }
+  .shop-item .s-icon { font-size: 36px; margin-bottom: 12px; }
+  .shop-item .s-amount { font-size: 22px; font-weight: 800; color: var(--purple); margin-bottom: 4px; }
+  .shop-item .s-price { font-size: 18px; font-weight: 800; color: var(--gold); margin-bottom: 16px; }
+  .shop-item .s-desc { font-size: 11px; color: rgba(240,230,211,0.4); margin-bottom: 16px; }
+  .buy-btn {
+    width: 100%; padding: 10px; background: linear-gradient(135deg, var(--purple), #7b1fa2);
+    border: none; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 800;
+    cursor: pointer; font-family: 'Nunito', sans-serif; transition: opacity 0.2s;
+  }
+  .buy-btn:hover { opacity: 0.85; }
+  .pub-zone {
+    background: var(--bg1); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px; text-align: center;
+  }
+  .pub-title { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 8px; }
+  .pub-desc { font-size: 13px; color: rgba(240,230,211,0.5); margin-bottom: 16px; }
+  .pub-btn {
+    padding: 12px 28px; background: linear-gradient(135deg, #0288d1, #0097a7);
+    border: none; border-radius: 12px; color: #fff; font-size: 14px; font-weight: 800;
+    cursor: pointer; font-family: 'Nunito', sans-serif; transition: opacity 0.2s;
+  }
+  .pub-btn:hover { opacity: 0.85; }
+  .pub-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .pub-cooldown { font-size: 12px; color: rgba(240,230,211,0.4); margin-top: 8px; }
+
+  /* ===== ECHANGE ===== */
+  .echange-wrap { padding: 24px; max-width: 600px; margin: 0 auto; }
+  .echange-card {
+    background: var(--bg1); border: 1px solid var(--border); border-radius: 20px;
+    padding: 28px; margin-bottom: 20px;
+  }
+  .echange-title { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 8px; }
+  .echange-desc { font-size: 13px; color: rgba(240,230,211,0.5); margin-bottom: 20px; line-height: 1.6; }
+  .echange-rule { background: rgba(245,200,66,0.07); border: 1px solid rgba(245,200,66,0.2); border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.6; margin-bottom: 16px; }
+  .echange-rule strong { color: var(--gold); }
+  .contact-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    border-radius: 50px; padding: 8px 18px; font-size: 14px; font-weight: 800;
+  }
+  .contact-badge .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--summer));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900; color: #1a0a2e;
+  }
+  .pcf-to-pc {
+    background: rgba(206,147,216,0.07); border: 1px solid rgba(206,147,216,0.2);
+    border-radius: 10px; padding: 14px; font-size: 13px; margin-top: 14px; line-height: 1.6;
+  }
+  .pcf-to-pc strong { color: var(--purple); }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; top: 80px; right: 20px; z-index: 999;
+    background: rgba(10,10,26,0.95); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 20px; font-size: 14px; font-weight: 700;
+    backdrop-filter: blur(10px); transform: translateX(120%);
+    transition: transform 0.3s; max-width: 280px;
+  }
+  .toast.show { transform: translateX(0); }
+  .toast.win-toast { border-color: #00c853; color: var(--green); }
+  .toast.lose-toast { border-color: #ff1744; color: var(--red); }
+  .toast.info-toast { border-color: var(--gold); color: var(--gold); }
+
+  /* ===== MISC ===== */
+  .section-h { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .back-btn {
+    background: none; border: 1px solid var(--border); border-radius: 8px;
+    color: rgba(240,230,211,0.6); padding: 7px 14px; font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: 'Nunito', sans-serif; margin-bottom: 16px;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .back-btn:hover { background: var(--bg2); color: var(--gold); border-color: var(--gold); }
+
+  @media (max-width: 600px) {
+    .game-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 10px 14px; }
+    .logo { font-size: 16px; }
+    .bj-wrap, .qd-wrap, .shop-wrap, .echange-wrap, .lobby-wrap { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div class="screen active" id="screen-auth">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">🌞 Casino Summer</div>
+      <div class="auth-sub">Le casino fictif de l'été — Jeux & Fun</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')">Connexion</button>
+        <button class="auth-tab" onclick="switchAuthTab('register')">Inscription</button>
+      </div>
+      <div id="auth-form-login">
+        <div class="form-field"><input type="text" id="login-user" placeholder="Nom d'utilisateur"></div>
+        <div class="form-field"><input type="password" id="login-pass" placeholder="Mot de passe"></div>
+        <button class="btn-primary" onclick="doLogin()">🎰 Connexion</button>
+      </div>
+      <div id="auth-form-register" style="display:none">
+        <div class="form-field"><input type="text" id="reg-user" placeholder="Nom d'utilisateur"></div>
+        <div class="form-field"><input type="password" id="reg-pass" placeholder="Mot de passe"></div>
+        <button class="btn-primary" onclick="doRegister()">🎉 Créer mon compte</button>
+        <div class="bonus-note">À l'inscription tu reçois <strong>1 PC</strong> + <strong>15 PCF</strong> offerts !</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN SCREENS ===== -->
+<div class="screen" id="screen-main">
+  <div class="topbar">
+    <div class="logo">🌞 Casino Summer</div>
+    <div class="topbar-right">
+      <div class="coin-badge" title="PC (Pomme Cheat)">
+        <div class="dot dot-gold"></div>
+        <span id="pc-display">0 PC</span>
+      </div>
+      <div class="coin-badge" title="PCF (Pomme Cheat Fictive)">
+        <div class="dot dot-purple"></div>
+        <span id="pcf-display">0 PCF</span>
+      </div>
+      <button class="btn-nav active" onclick="goTo('lobby')" id="nav-lobby">🏠 Lobby</button>
+      <button class="btn-nav" onclick="goTo('shop')" id="nav-shop">🛒 Shop</button>
+      <button class="btn-nav" onclick="goTo('echange')" id="nav-echange">💱 Échange</button>
+      <button class="btn-nav" onclick="doLogout()">Quitter</button>
+    </div>
+  </div>
+
+  <!-- LOBBY -->
+  <div id="page-lobby" class="lobby-wrap">
+    <div class="lobby-title">🎰 Choisis ton jeu</div>
+    <div class="lobby-sub">Deux jeux disponibles — parie en PC ou PCF !</div>
+    <div class="game-grid">
+      <div class="game-card" onclick="goTo('blackjack')">
+        <div class="game-icon">🃏</div>
+        <div class="game-name">BlackJack</div>
+        <div class="game-desc">Arrive à 21 avant le croupier.<br>33% de chances de gagner (mise &gt;5 PC)</div>
+        <div><button class="play-btn">Jouer en PC</button>&nbsp;<button class="play-btn pcf">Jouer en PCF</button></div>
+      </div>
+      <div class="game-card" onclick="goTo('quitte')">
+        <div class="game-icon">🪙</div>
+        <div class="game-name">Quitte ou Double</div>
+        <div class="game-desc">Pile ou Face — 50/50 !<br>Simple et rapide.</div>
+        <div><button class="play-btn">Jouer en PC</button>&nbsp;<button class="play-btn pcf">Jouer en PCF</button></div>
+      </div>
+    </div>
+    <div class="top10-card">
+      <div class="top10-title">🏆 Top 10 Joueurs</div>
+      <div id="leaderboard-list"></div>
+    </div>
+  </div>
+
+  <!-- BLACKJACK -->
+  <div id="page-blackjack" style="display:none">
+    <div class="bj-wrap">
+      <button class="back-btn" onclick="goTo('lobby')">← Retour</button>
+      <div class="bj-title">🃏 BlackJack</div>
+      <div class="bj-bet-area">
+        <label>Mise :</label>
+        <input type="number" id="bj-bet" value="5" min="1">
+        <div class="mode-toggle">
+          <button class="mode-btn pc active" id="bj-mode-pc" onclick="bjSetMode('pc')">💛 PC</button>
+          <button class="mode-btn pcf" id="bj-mode-pcf" onclick="bjSetMode('pcf')">💜 PCF</button>
+        </div>
+      </div>
+      <div class="bj-result" id="bj-result"></div>
+      <div class="bj-table">
+        <div class="bj-section-title">🤖 Croupier</div>
+        <div class="cards-row" id="dealer-cards"></div>
+        <div class="score-badge" id="dealer-score">?</div>
+        <div style="height:20px"></div>
+        <div class="bj-section-title">😊 Joueur</div>
+        <div class="cards-row" id="player-cards"></div>
+        <div class="score-badge" id="player-score">0</div>
+      </div>
+      <div class="bj-btns">
+        <button class="bj-btn deal" id="bj-deal" onclick="bjDeal()">🎯 Miser & Distribuer</button>
+        <button class="bj-btn hit" id="bj-hit" onclick="bjHit()" disabled>🃏 Tirer</button>
+        <button class="bj-btn stand" id="bj-stand" onclick="bjStand()" disabled>✋ Rester</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUITTE OU DOUBLE -->
+  <div id="page-quitte" style="display:none">
+    <div class="qd-wrap">
+      <button class="back-btn" onclick="goTo('lobby')">← Retour</button>
+      <div class="qd-title">🪙 Quitte ou Double</div>
+      <div class="bj-bet-area">
+        <label>Mise :</label>
+        <input type="number" id="qd-bet" value="2" min="1">
+        <div class="mode-toggle">
+          <button class="mode-btn pc active" id="qd-mode-pc" onclick="qdSetMode('pc')">💛 PC</button>
+          <button class="mode-btn pcf" id="qd-mode-pcf" onclick="qdSetMode('pcf')">💜 PCF</button>
+        </div>
+      </div>
+      <div class="qd-result" id="qd-result"></div>
+      <div class="qd-coin-area">
+        <div class="qd-coin" id="qd-coin">?</div>
+        <div style="font-size:14px;color:rgba(240,230,211,0.5);margin-bottom:20px">Choisis Pile ou Face !</div>
+        <div class="qd-choice">
+          <button class="qd-btn pile" id="qd-pile" onclick="qdFlip('pile')">🔵 Pile</button>
+          <button class="qd-btn face" id="qd-face" onclick="qdFlip('face')">⭐ Face</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP -->
+  <div id="page-shop" style="display:none">
+    <div class="shop-wrap">
+      <div class="section-h">🛒 Boutique PCF</div>
+      <div class="shop-grid">
+        <div class="shop-item">
+          <div class="s-icon">💜</div>
+          <div class="s-amount">1 000 PCF</div>
+          <div class="s-price">5€</div>
+          <div class="s-desc">Pack Débutant</div>
+          <button class="buy-btn" onclick="buyPcf(1000,5)">Acheter — 5€</button>
+        </div>
+        <div class="shop-item">
+          <div class="s-icon">💜💜</div>
+          <div class="s-amount">3 000 PCF</div>
+          <div class="s-price">12€</div>
+          <div class="s-desc">Pack Standard (+20% bonus)</div>
+          <button class="buy-btn" onclick="buyPcf(3000,12)">Acheter — 12€</button>
+        </div>
+        <div class="shop-item">
+          <div class="s-icon">💜💜💜</div>
+          <div class="s-amount">10 000 PCF</div>
+          <div class="s-price">35€</div>
+          <div class="s-desc">Pack Pro (+40% bonus)</div>
+          <button class="buy-btn" onclick="buyPcf(10000,35)">Acheter — 35€</button>
+        </div>
+      </div>
+      <div class="pub-zone">
+        <div class="pub-title">📺 Regarder une Pub</div>
+        <div class="pub-desc">Regarde une pub et gagne <strong style="color:var(--purple)">42 PCF</strong> !<br>Disponible toutes les heures.</div>
+        <button class="pub-btn" id="pub-btn" onclick="watchPub()">▶ Regarder la pub (+42 PCF)</button>
+        <div class="pub-cooldown" id="pub-cd"></div>
+        <div style="margin-top:12px;font-size:12px;color:rgba(240,230,211,0.35)">💡 Dès 500 PCF accumulés via pub → échangeables contre 2 PC</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ECHANGE -->
+  <div id="page-echange" style="display:none">
+    <div class="echange-wrap">
+      <div class="section-h">💱 Échange & Retrait</div>
+      <div class="echange-card">
+        <div class="echange-title">💛 Retrait PC</div>
+        <div class="echange-desc">Pour retirer tes PC réels, contacte l'administrateur. Le retrait minimum est de <strong style="color:var(--gold)">10 PC</strong>.</div>
+        <div class="echange-rule">
+          <strong>📋 Règles :</strong><br>
+          • Retrait minimum : <strong>10 PC</strong><br>
+          • Délai de traitement : 24-48h<br>
+          • Tu dois avoir ton compte vérifié
+        </div>
+        <div style="margin-bottom:12px;font-size:13px;color:rgba(240,230,211,0.5)">Contacte :</div>
+        <div class="contact-badge">
+          <div class="avatar">N</div>
+          <span>nastusanjis</span>
+        </div>
+      </div>
+      <div class="echange-card">
+        <div class="echange-title">💜 Conversion PCF → PC</div>
+        <div class="echange-desc">Tu peux convertir tes PCF gagnés via pub en PC réels !</div>
+        <div class="pcf-to-pc">
+          <strong>500 PCF</strong> gagnés via pub = <strong>2 PC</strong><br><br>
+          <span style="color:rgba(240,230,211,0.5);font-size:12px">⚠️ Uniquement pour les PCF obtenus via pubs. Les PCF achetés ne sont pas convertibles.</span>
+        </div>
+        <div style="margin-top:20px">
+          <div style="font-size:13px;margin-bottom:10px;color:rgba(240,230,211,0.5)">Tes PCF pub accumulés : <strong id="pub-pcf-count" style="color:var(--purple)">0 PCF</strong></div>
+          <button class="btn-primary" style="max-width:260px" onclick="convertPcf()">Convertir 500 PCF → 2 PC</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let state = {
+  users: JSON.parse(localStorage.getItem('cs_users') || '{}'),
+  currentUser: localStorage.getItem('cs_current') || null,
+};
+
+function saveUsers() { localStorage.setItem('cs_users', JSON.stringify(state.users)); }
+function getUser() { return state.users[state.currentUser]; }
+
+function updateDisplay() {
+  const u = getUser(); if (!u) return;
+  document.getElementById('pc-display').textContent = u.pc + ' PC';
+  document.getElementById('pcf-display').textContent = u.pcf + ' PCF';
+  document.getElementById('pub-pcf-count').textContent = (u.pubPcf || 0) + ' PCF';
+  renderLeaderboard();
+  updatePubCooldown();
+}
+
+// ===== AUTH =====
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('auth-form-login').style.display = tab==='login'?'block':'none';
+  document.getElementById('auth-form-register').style.display = tab==='register'?'block':'none';
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  if (!u||!p) return toast('Remplis tous les champs !','info-toast');
+  if (!state.users[u] || state.users[u].pass !== p) return toast('Identifiants incorrects','lose-toast');
+  state.currentUser = u;
+  localStorage.setItem('cs_current', u);
+  showMain();
+}
+
+function doRegister() {
+  const u = document.getElementById('reg-user').value.trim();
+  const p = document.getElementById('reg-pass').value;
+  if (!u||!p) return toast('Remplis tous les champs !','info-toast');
+  if (u.length < 3) return toast('Pseudo trop court (min 3 caractères)','info-toast');
+  if (state.users[u]) return toast('Ce pseudo est déjà pris !','lose-toast');
+  state.users[u] = { pass: p, pc: 1, pcf: 15, pubPcf: 0, lastPub: 0 };
+  saveUsers();
+  state.currentUser = u;
+  localStorage.setItem('cs_current', u);
+  toast('Bienvenue ! Tu reçois 1 PC + 15 PCF 🎉','win-toast');
+  setTimeout(showMain, 800);
+}
+
+function doLogout() {
+  state.currentUser = null;
+  localStorage.removeItem('cs_current');
+  document.getElementById('screen-auth').classList.add('active');
+  document.getElementById('screen-main').classList.remove('active');
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+}
+
+function showMain() {
+  document.getElementById('screen-auth').classList.remove('active');
+  document.getElementById('screen-main').classList.add('active');
+  updateDisplay();
+  goTo('lobby');
+}
+
+// ===== NAVIGATION =====
+const pages = ['lobby','blackjack','quitte','shop','echange'];
+function goTo(p) {
+  pages.forEach(x => {
+    const el = document.getElementById('page-'+x);
+    if (el) el.style.display = x===p ? 'block' : 'none';
+  });
+  ['lobby','shop','echange'].forEach(x => {
+    const btn = document.getElementById('nav-'+x);
+    if (btn) btn.classList.toggle('active', x===p);
+  });
+  updateDisplay();
+  if (p==='blackjack') bjReset();
+  if (p==='quitte') qdReset();
+}
+
+// ===== LEADERBOARD =====
+function renderLeaderboard() {
+  const sorted = Object.entries(state.users)
+    .sort((a,b) => b[1].pc - a[1].pc).slice(0,10);
+  const html = sorted.map(([name,u],i) => `
+    <div class="leaderboard-row ${name===state.currentUser?'me':''}">
+      <div class="rank ${i<3?'gold-rank':''}">#${i+1}</div>
+      <div class="lname">${name}${name===state.currentUser?' (toi)':''}</div>
+      <div class="lscore">${u.pc} PC</div>
+    </div>`).join('');
+  const el = document.getElementById('leaderboard-list');
+  if (el) el.innerHTML = html || '<div style="text-align:center;color:rgba(240,230,211,0.3);font-size:13px;padding:20px">Aucun joueur encore</div>';
+}
+
+// ===== BLACKJACK =====
+let bjDeck=[], bjPlayer=[], bjDealer=[], bjGameOn=false, bjMode='pc';
+const suits=['♠','♥','♦','♣'], ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const redSuits=['♥','♦'];
+
+function bjSetMode(m) {
+  bjMode = m;
+  document.getElementById('bj-mode-pc').classList.toggle('active', m==='pc');
+  document.getElementById('bj-mode-pcf').classList.toggle('active', m==='pcf');
+}
+
+function makeDeck() {
+  let d=[];
+  for (let s of suits) for (let r of ranks) d.push({r,s});
+  return d.sort(()=>Math.random()-0.5);
+}
+
+function cardValue(r) { if(r==='A') return 11; if(['J','Q','K'].includes(r)) return 10; return parseInt(r); }
+
+function handScore(cards) {
+  let s=0, aces=0;
+  for(let c of cards){ s+=cardValue(c.r); if(c.r==='A') aces++; }
+  while(s>21&&aces>0){ s-=10; aces--; }
+  return s;
+}
+
+function cardHTML(c, hidden=false) {
+  if(hidden) return '<div class="card hidden"></div>';
+  const red = redSuits.includes(c.s);
+  return `<div class="card ${red?'red':''}"><div>${c.r}</div><div class="card-suit">${c.s}</div></div>`;
+}
+
+function bjRender(showDealer=false) {
+  const ph = document.getElementById('player-cards');
+  const dh = document.getElementById('dealer-cards');
+  if(ph) ph.innerHTML = bjPlayer.map(c=>cardHTML(c)).join('');
+  if(dh) dh.innerHTML = bjDealer.length
+    ? bjDealer.map((c,i)=>cardHTML(c,!showDealer&&i===1)).join('') : '';
+  const ps = document.getElementById('player-score');
+  const ds = document.getElementById('dealer-score');
+  if(ps) ps.textContent = bjPlayer.length ? handScore(bjPlayer) : '0';
+  if(ds) ds.textContent = showDealer && bjDealer.length ? handScore(bjDealer) : (bjDealer.length ? '?' : '?');
+}
+
+function bjReset() {
+  bjDeck=[]; bjPlayer=[]; bjDealer=[]; bjGameOn=false;
+  document.getElementById('bj-result').className='bj-result';
+  document.getElementById('bj-result').textContent='';
+  document.getElementById('bj-deal').disabled=false;
+  document.getElementById('bj-hit').disabled=true;
+  document.getElementById('bj-stand').disabled=true;
+  bjRender(false);
+}
+
+function bjDeal() {
+  const u=getUser(); if(!u) return;
+  const bet=parseInt(document.getElementById('bj-bet').value)||1;
+  const bal = bjMode==='pc' ? u.pc : u.pcf;
+  if(bet<1||bet>bal) return toast('Mise invalide ou solde insuffisant !','lose-toast');
+  bjDeck=makeDeck();
+  bjPlayer=[bjDeck.pop(),bjDeck.pop()];
+  bjDealer=[bjDeck.pop(),bjDeck.pop()];
+  bjGameOn=true;
+  document.getElementById('bj-deal').disabled=true;
+  document.getElementById('bj-hit').disabled=false;
+  document.getElementById('bj-stand').disabled=false;
+  document.getElementById('bj-result').className='bj-result';
+  bjRender(false);
+  if(handScore(bjPlayer)===21) { bjStand(); }
+}
+
+function bjHit() {
+  if(!bjGameOn) return;
+  bjPlayer.push(bjDeck.pop());
+  bjRender(false);
+  if(handScore(bjPlayer)>21) bjEnd('bust');
+}
+
+function bjStand() {
+  if(!bjGameOn) return;
+  while(handScore(bjDealer)<17) bjDealer.push(bjDeck.pop());
+  bjEnd('stand');
+}
+
+function bjEnd(reason) {
+  bjGameOn=false;
+  const u=getUser();
+  const bet=parseInt(document.getElementById('bj-bet').value)||1;
+  const ps=handScore(bjPlayer), ds=handScore(bjDealer);
+  bjRender(true);
+  document.getElementById('bj-hit').disabled=true;
+  document.getElementById('bj-stand').disabled=true;
+  document.getElementById('bj-deal').disabled=false;
+
+  // Probas: >5PC = 33% win, sinon 50/50
+  let winChance = (bjMode==='pc' && bet>5) ? 0.33 : 0.5;
+  let outcomeRoll = Math.random();
+
+  let res='';
+  if(reason==='bust') {
+    res='lose';
+  } else if(ps===21&&bjPlayer.length===2) {
+    // Blackjack naturel: on applique quand même les probas
+    res = outcomeRoll < winChance ? 'win' : 'lose';
+  } else if(ds>21) {
+    res = outcomeRoll < winChance ? 'win' : 'lose';
+  } else if(ps>ds) {
+    res = outcomeRoll < winChance ? 'win' : 'lose';
+  } else if(ps===ds) {
+    res='push';
+  } else {
+    res='lose';
+  }
+
+  const resultEl=document.getElementById('bj-result');
+  if(res==='win') {
+    bjMode==='pc' ? u.pc+=bet : u.pcf+=bet;
+    resultEl.className='bj-result win'; resultEl.textContent='✅ Tu gagnes +'+bet+(bjMode==='pc'?' PC':' PCF')+'!';
+    toast('+'+bet+(bjMode==='pc'?' PC':' PCF')+' gagné !','win-toast');
+  } else if(res==='push') {
+    resultEl.className='bj-result push'; resultEl.textContent='🤝 Égalité — mise remboursée';
+    toast('Égalité !','info-toast');
+  } else {
+    bjMode==='pc' ? u.pc-=bet : u.pcf-=bet;
+    if(bjMode==='pc'&&u.pc<0)u.pc=0;
+    if(bjMode==='pcf'&&u.pcf<0)u.pcf=0;
+    resultEl.className='bj-result lose'; resultEl.textContent='❌ Perdu ! -'+bet+(bjMode==='pc'?' PC':' PCF');
+    toast('-'+bet+(bjMode==='pc'?' PC':' PCF')+' perdu','lose-toast');
+  }
+  saveUsers(); updateDisplay();
+}
+
+// ===== QUITTE OU DOUBLE =====
+let qdMode='pc', qdPlaying=false;
+
+function qdSetMode(m) {
+  qdMode=m;
+  document.getElementById('qd-mode-pc').classList.toggle('active',m==='pc');
+  document.getElementById('qd-mode-pcf').classList.toggle('active',m==='pcf');
+}
+
+function qdReset() {
+  qdPlaying=false;
+  document.getElementById('qd-result').className='qd-result';
+  document.getElementById('qd-result').textContent='';
+  document.getElementById('qd-pile').disabled=false;
+  document.getElementById('qd-face').disabled=false;
+  document.getElementById('qd-coin').textContent='?';
+}
+
+function qdFlip(choice) {
+  if(qdPlaying) return;
+  const u=getUser(); if(!u) return;
+  const bet=parseInt(document.getElementById('qd-bet').value)||1;
+  const bal=qdMode==='pc'?u.pc:u.pcf;
+  if(bet<1||bet>bal) return toast('Mise invalide !','lose-toast');
+  qdPlaying=true;
+  document.getElementById('qd-pile').disabled=true;
+  document.getElementById('qd-face').disabled=true;
+  const coin=document.getElementById('qd-coin');
+  coin.classList.add('flipping');
+  setTimeout(()=>{
+    coin.classList.remove('flipping');
+    const result=Math.random()<0.5?'pile':'face';
+    coin.textContent=result==='pile'?'🔵':'⭐';
+    const win=result===choice;
+    const resultEl=document.getElementById('qd-result');
+    if(win) {
+      qdMode==='pc'?u.pc+=bet:u.pcf+=bet;
+      resultEl.className='qd-result win'; resultEl.textContent='✅ '+result.toUpperCase()+' ! Tu gagnes +'+bet+(qdMode==='pc'?' PC':' PCF');
+      toast('+'+bet+(qdMode==='pc'?' PC':' PCF')+' gagné !','win-toast');
+    } else {
+      qdMode==='pc'?u.pc-=bet:u.pcf-=bet;
+      if(qdMode==='pc'&&u.pc<0)u.pc=0;
+      if(qdMode==='pcf'&&u.pcf<0)u.pcf=0;
+      resultEl.className='qd-result lose'; resultEl.textContent='❌ '+result.toUpperCase()+' ! Perdu -'+bet+(qdMode==='pc'?' PC':' PCF');
+      toast('-'+bet+(qdMode==='pc'?' PC':' PCF')+' perdu','lose-toast');
+    }
+    saveUsers(); updateDisplay();
+    setTimeout(()=>{
+      document.getElementById('qd-pile').disabled=false;
+      document.getElementById('qd-face').disabled=false;
+      qdPlaying=false;
+    },800);
+  },700);
+}
+
+// ===== SHOP =====
+function buyPcf(amount, euros) {
+  const u=getUser(); if(!u) return;
+  // Simulation achat
+  u.pcf+=amount;
+  saveUsers(); updateDisplay();
+  toast('+'+amount+' PCF ajoutés (paiement simulé) 💜','win-toast');
+}
+
+function updatePubCooldown() {
+  const u=getUser(); if(!u) return;
+  const now=Date.now();
+  const diff=now-(u.lastPub||0);
+  const cooldown=3600000; // 1h
+  const btn=document.getElementById('pub-btn');
+  const cd=document.getElementById('pub-cd');
+  if(!btn||!cd) return;
+  if(diff>=cooldown) {
+    btn.disabled=false; cd.textContent='';
+  } else {
+    btn.disabled=true;
+    const rem=Math.ceil((cooldown-diff)/60000);
+    cd.textContent='Disponible dans ~'+rem+' min';
+  }
+}
+
+function watchPub() {
+  const u=getUser(); if(!u) return;
+  const now=Date.now();
+  if(now-(u.lastPub||0)<3600000) return toast('Pub déjà regardée ! Attends 1h','info-toast');
+  u.lastPub=now; u.pcf+=42; u.pubPcf=(u.pubPcf||0)+42;
+  saveUsers(); updateDisplay();
+  toast('+42 PCF gagnés ! 📺','win-toast');
+}
+
+function convertPcf() {
+  const u=getUser(); if(!u) return;
+  if((u.pubPcf||0)<500) return toast('Il te faut 500 PCF (pub) pour convertir !','info-toast');
+  u.pubPcf-=500; u.pcf-=500; u.pc+=2;
+  saveUsers(); updateDisplay();
+  toast('+2 PC obtenus ! 💛','win-toast');
+}
+
+// ===== TOAST =====
+function toast(msg, type='info-toast') {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+type+' show';
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ===== INIT =====
+if(state.currentUser && state.users[state.currentUser]) {
+  showMain();
+} else {
+  document.getElementById('screen-auth').classList.add('active');
+}
+setInterval(updatePubCooldown, 30000);
+</script>
+</body>
+</html>
